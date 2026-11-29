@@ -15,3 +15,5 @@ Este diretório contém as representações gráficas utilizadas no desenvolvime
 ![Fluxograma](fluxograma.png)
 
 Fonte: Elaborado pelo autor (2026).
+
+Nota: o fluxograma apresenta uma representação simplificada da lógica de funcionamento do sistema. Na implementação definitiva, foram acrescentados critérios de confirmação de presença e retirada das mãos por meio de três leituras consecutivas, duração de 300 milissegundos para o aviso sonoro e um identificador específico nos tópicos MQTT, conforme descrito nas seções anteriores.
