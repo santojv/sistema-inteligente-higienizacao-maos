@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gráficos dos Resultados Experimentais</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f1f5f9;
+            color: #263238;
+            margin: 0;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 27px;
+            color: #17365d;
+            margin-bottom: 10px;
+        }
+
+        .subtitulo {
+            text-align: center;
+            font-size: 15px;
+            color: #64748b;
+            margin-bottom: 35px;
+        }
+
+        .grafico {
+            background-color: #ffffff;
+            border: 1px solid #d4dce5;
+            border-radius: 8px;
+            padding: 22px;
+            margin-bottom: 35px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+            break-inside: avoid;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background-color: #ffffff;
+        }
+
+        .acoes {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        button {
+            background-color: #17365d;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #325b85;
+        }
+
+        .rodape {
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+
+            .grafico {
+                padding: 8px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+        }
+
+        @media print {
+            body {
+                background-color: #ffffff;
+                padding: 0;
+            }
+
+            .acoes {
+                display: none;
+            }
+
+            .grafico {
+                box-shadow: none;
+                border: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Resultados Experimentais do Protótipo</h1>
+
+    <div class="subtitulo">
+        Sistema Inteligente de Auxílio à Higienização das Mãos
+        <br>
+        ODS 3 – Saúde e Bem-Estar
+    </div>
+
+
+    <!-- GRÁFICO 1 - SENSOR ULTRASSÔNICO -->
+
+    <div class="grafico">
+
+        <canvas id="graficoSensor"></canvas>
+
+        <div class="acoes">
+            <button onclick="baixarGrafico(
+                'graficoSensor',
+                'grafico_01_sensor_hcsr04.png'
+            )">
+                Baixar gráfico em PNG
+            </button>
+        </div>
+
+    </div>
+
+
+    <!-- GRÁFICO 2 - MQTT -->
+
+    <div class="grafico">
+
+        <canvas id="graficoMQTT"></canvas>
+
+        <div class="acoes">
+            <button onclick="baixarGrafico(
+                'graficoMQTT',
+                'grafico_02_comunicacao_mqtt.png'
+            )">
+                Baixar gráfico em PNG
+            </button>
+        </div>
+
+    </div>
+
+
+    <!-- GRÁFICO 3 - LED -->
+
+    <div class="grafico">
+
+        <canvas id="graficoLED"></canvas>
+
+        <div class="acoes">
+            <button onclick="baixarGrafico(
+                'graficoLED',
+                'grafico_03_acionamento_led.png'
+            )">
+                Baixar gráfico em PNG
+            </button>
+        </div>
+
+    </div>
+
+
+    <!-- GRÁFICO 4 - BUZZER -->
+
+    <div class="grafico">
+
+        <canvas id="graficoBuzzer"></canvas>
+
+        <div class="acoes">
+            <button onclick="baixarGrafico(
+                'graficoBuzzer',
+                'grafico_04_acionamento_buzzer.png'
+            )">
+                Baixar gráfico em PNG
+            </button>
+        </div>
+
+    </div>
+
+    <div class="rodape">
+        Resultados experimentais obtidos em 29 de novembro de 2026.
+    </div>
+
+</div>
+
+
+<script>
+
+    // ==========================================
+    // CONFIGURAÇÕES VISUAIS
+    // ==========================================
+
+    const cores = {
+        azulEscuro: "#17365d",
+        azulMedio: "#3975ad",
+        azulClaro: "#dbe7f3",
+        cinza: "#64748b",
+        texto: "#263238",
+        grade: "#e2e8f0",
+        referencia: "#c47728",
+        branco: "#ffffff"
+    };
+
+    const ciclos = [
+        "Ciclo 1",
+        "Ciclo 2",
+        "Ciclo 3",
+        "Ciclo 4"
+    ];
+
+
+    // ==========================================
+    // FORMATAÇÃO DOS NÚMEROS
+    // ==========================================
+
+    function formatar(valor, casas = 0) {
+
+        return Number(valor).toLocaleString("pt-BR", {
+            minimumFractionDigits: casas,
+            maximumFractionDigits: casas
+        });
+
+    }
+
+
+    // ==========================================
+    // FUNÇÃO DE CRIAÇÃO DOS GRÁFICOS
+    // ==========================================
+
+    function criarGrafico(id, config) {
+
+        const canvas = document.getElementById(id);
+
+        // Dimensões lógicas do gráfico
+        const largura = 1000;
+        const altura = 600;
+
+        // Exportação em alta resolução: 3000 x 1800
+        const escala = 3;
+
+        canvas.width = largura * escala;
+        canvas.height = altura * escala;
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.scale(escala, escala);
+
+        // Fundo branco
+        ctx.fillStyle = cores.branco;
+        ctx.fillRect(0, 0, largura, altura);
+
+
+        // ======================================
+        // TÍTULO E SUBTÍTULO
+        // ======================================
+
+        ctx.textAlign = "center";
+
+        ctx.fillStyle = cores.azulEscuro;
+        ctx.font = "bold 24px Arial";
+
+        ctx.fillText(
+            config.titulo,
+            largura / 2,
+            35
+        );
+
+        ctx.fillStyle = cores.cinza;
+        ctx.font = "15px Arial";
+
+        ctx.fillText(
+            config.subtitulo,
+            largura / 2,
+            65
+        );
+
+
+        // ======================================
+        // ÁREA DO GRÁFICO
+        // ======================================
+
+        const esquerda = 105;
+        const direita = 950;
+        const topo = 110;
+        const base = 425;
+
+        const larguraArea = direita - esquerda;
+        const alturaArea = base - topo;
+
+        const minimo = config.minimo;
+        const maximo = config.maximo;
+
+        function posicaoY(valor) {
+
+            return base -
+                ((valor - minimo) / (maximo - minimo))
+                * alturaArea;
+
+        }
+
+        function posicaoX(indice) {
+
+            return esquerda +
+                larguraArea * (indice + 0.5)
+                / ciclos.length;
+
+        }
+
+
+        // ======================================
+        // LINHAS DA GRADE E EIXO VERTICAL
+        // ======================================
+
+        config.marcacoes.forEach(valor => {
+
+            const y = posicaoY(valor);
+
+            ctx.strokeStyle = cores.grade;
+            ctx.lineWidth = 1;
+
+            ctx.beginPath();
+            ctx.moveTo(esquerda, y);
+            ctx.lineTo(direita, y);
+            ctx.stroke();
+
+            ctx.fillStyle = cores.cinza;
+            ctx.font = "14px Arial";
+            ctx.textAlign = "right";
+
+            ctx.fillText(
+                formatar(
+                    valor,
+                    config.casasEixo || 0
+                ),
+                esquerda - 12,
+                y + 5
+            );
+
+        });
+
+
+        // ======================================
+        // DESENHO DOS EIXOS
+        // ======================================
+
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.5;
+
+        ctx.beginPath();
+        ctx.moveTo(esquerda, topo);
+        ctx.lineTo(esquerda, base);
+        ctx.lineTo(direita, base);
+        ctx.stroke();
+
+
+        // Nome do eixo vertical
+        ctx.save();
+
+        ctx.translate(25, (topo + base) / 2);
+        ctx.rotate(-Math.PI / 2);
+
+        ctx.fillStyle = cores.texto;
+        ctx.font = "bold 15px Arial";
+        ctx.textAlign = "center";
+
+        ctx.fillText(config.eixoY, 0, 0);
+
+        ctx.restore();
+
+
+        // ======================================
+        // LINHA DE REFERÊNCIA
+        // ======================================
+
+        if (config.referencia !== undefined) {
+
+            const yReferencia =
+                posicaoY(config.referencia);
+
+            ctx.strokeStyle = cores.referencia;
+            ctx.lineWidth = 2.5;
+
+            ctx.setLineDash([9, 6]);
+
+            ctx.beginPath();
+            ctx.moveTo(esquerda, yReferencia);
+            ctx.lineTo(direita, yReferencia);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+
+        }
+
+
+        // ======================================
+        // GRÁFICO DE BARRAS
+        // ======================================
+
+        if (config.tipo === "barra") {
+
+            const larguraBarra = 90;
+
+            config.valores.forEach((valor, indice) => {
+
+                const x = posicaoX(indice);
+                const y = posicaoY(valor);
+                const alturaBarra = base - y;
+
+                ctx.fillStyle = cores.azulMedio;
+
+                if (alturaBarra > 0) {
+
+                    ctx.fillRect(
+                        x - larguraBarra / 2,
+                        y,
+                        larguraBarra,
+                        alturaBarra
+                    );
+
+                } else {
+
+                    // Marcador de valor zero
+                    ctx.beginPath();
+
+                    ctx.arc(
+                        x,
+                        base,
+                        4,
+                        0,
+                        Math.PI * 2
+                    );
+
+                    ctx.fill();
+
+                }
+
+                // Valor acima da barra
+                ctx.fillStyle = cores.azulEscuro;
+                ctx.font = "bold 17px Arial";
+                ctx.textAlign = "center";
+
+                ctx.fillText(
+                    formatar(valor, config.casas)
+                    + config.unidade,
+                    x,
+                    y - 12
+                );
+
+            });
+
+        }
+
+
+        // ======================================
+        // GRÁFICO DE LINHA
+        // ======================================
+
+        if (config.tipo === "linha") {
+
+            ctx.strokeStyle = cores.azulMedio;
+            ctx.lineWidth = 3.5;
+
+            ctx.beginPath();
+
+            config.valores.forEach((valor, indice) => {
+
+                const x = posicaoX(indice);
+                const y = posicaoY(valor);
+
+                if (indice === 0) {
+
+                    ctx.moveTo(x, y);
+
+                } else {
+
+                    ctx.lineTo(x, y);
+
+                }
+
+            });
+
+            ctx.stroke();
+
+
+            // Pontos e valores
+            config.valores.forEach((valor, indice) => {
+
+                const x = posicaoX(indice);
+                const y = posicaoY(valor);
+
+                ctx.fillStyle = cores.branco;
+
+                ctx.beginPath();
+                ctx.arc(x, y, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = cores.azulMedio;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.fillStyle = cores.azulEscuro;
+                ctx.font = "bold 17px Arial";
+                ctx.textAlign = "center";
+
+                ctx.fillText(
+                    formatar(valor, config.casas)
+                    + config.unidade,
+                    x,
+                    y - 16
+                );
+
+            });
+
+        }
+
+
+        // ======================================
+        // IDENTIFICAÇÃO DOS CICLOS
+        // ======================================
+
+        ciclos.forEach((ciclo, indice) => {
+
+            ctx.fillStyle = cores.texto;
+            ctx.font = "15px Arial";
+            ctx.textAlign = "center";
+
+            ctx.fillText(
+                ciclo,
+                posicaoX(indice),
+                base + 27
+            );
+
+        });
+
+
+        // ======================================
+        // LEGENDA
+        // ======================================
+
+        ctx.fillStyle = cores.azulMedio;
+        ctx.fillRect(160, 477, 24, 14);
+
+        ctx.font = "14px Arial";
+        ctx.fillStyle = cores.texto;
+        ctx.textAlign = "left";
+
+        ctx.fillText(
+            config.legenda,
+            195,
+            489
+        );
+
+        if (config.referencia !== undefined) {
+
+            ctx.strokeStyle = cores.referencia;
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([7, 5]);
+
+            ctx.beginPath();
+            ctx.moveTo(610, 484);
+            ctx.lineTo(645, 484);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = cores.texto;
+
+            ctx.fillText(
+                config.legendaReferencia,
+                655,
+                489
+            );
+
+        }
+
+
+        // ======================================
+        // RESULTADO MÉDIO
+        // ======================================
+
+        ctx.textAlign = "center";
+        ctx.font = "bold 17px Arial";
+        ctx.fillStyle = cores.azulEscuro;
+
+        ctx.fillText(
+            config.media,
+            largura / 2,
+            524
+        );
+
+
+        // ======================================
+        // NOTAS E FONTE
+        // ======================================
+
+        ctx.font = "12px Arial";
+        ctx.fillStyle = cores.cinza;
+
+        if (config.nota) {
+
+            ctx.fillText(
+                config.nota,
+                largura / 2,
+                550
+            );
+
+        }
+
+        ctx.font = "13px Arial";
+        ctx.fillStyle = "#555555";
+
+        ctx.fillText(
+            "Fonte: Elaborado pelo autor (2026).",
+            largura / 2,
+            580
+        );
+
+    }
+
+
+    // ==========================================
+    // GRÁFICO 1 - DISTÂNCIA DO SENSOR HC-SR04
+    // ==========================================
+
+    criarGrafico("graficoSensor", {
+
+        tipo: "barra",
+
+        titulo: "Distâncias detectadas pelo sensor HC-SR04",
+
+        subtitulo:
+            "Resultados obtidos nos quatro ciclos experimentais",
+
+        eixoY: "Distância (cm)",
+
+        valores: [
+            6.65,
+            10.72,
+            10.02,
+            12.13
+        ],
+
+        minimo: 0,
+        maximo: 16,
+
+        marcacoes: [
+            0, 2, 4, 6, 8, 10, 12, 14, 16
+        ],
+
+        casas: 2,
+
+        unidade: " cm",
+
+        legenda: "Distância detectada",
+
+        media: "Distância média detectada: 9,88 cm",
+
+        nota:
+            "Faixa de detecção programada: entre 5 e 15 centímetros."
+
+    });
+
+
+    // ==========================================
+    // GRÁFICO 2 - COMUNICAÇÃO MQTT
+    // ==========================================
+
+    criarGrafico("graficoMQTT", {
+
+        tipo: "barra",
+
+        titulo: "Comparação dos registros de horário MQTT",
+
+        subtitulo:
+            "Detecção na Arduino IDE e recebimento no HiveMQ",
+
+        eixoY: "Diferença dos segundos exibidos (s)",
+
+        valores: [
+            0,
+            0,
+            1,
+            1
+        ],
+
+        minimo: 0,
+        maximo: 2,
+
+        marcacoes: [
+            0, 0.5, 1, 1.5, 2
+        ],
+
+        casasEixo: 1,
+
+        casas: 0,
+
+        unidade: " s",
+
+        legenda: "Diferença dos horários exibidos",
+
+        media: "Diferença média dos registros: 0,50 s",
+
+        nota:
+            "Os valores não representam a latência exata da transmissão MQTT."
+
+    });
+
+
+    // ==========================================
+    // GRÁFICO 3 - ACIONAMENTO DO LED
+    // ==========================================
+
+    criarGrafico("graficoLED", {
+
+        tipo: "linha",
+
+        titulo: "Duração registrada do acionamento do LED",
+
+        subtitulo:
+            "Comparação entre os registros e o tempo programado",
+
+        eixoY: "Tempo de acionamento (s)",
+
+        valores: [
+            20.012,
+            20.019,
+            20.020,
+            20.000
+        ],
+
+        minimo: 19.980,
+        maximo: 20.040,
+
+        marcacoes: [
+            19.980,
+            19.990,
+            20.000,
+            20.010,
+            20.020,
+            20.030,
+            20.040
+        ],
+
+        casasEixo: 3,
+
+        casas: 3,
+
+        unidade: " s",
+
+        referencia: 20,
+
+        legenda: "Duração registrada",
+
+        legendaReferencia: "Programado: 20 s",
+
+        media: "Duração média registrada: 20,013 s",
+
+        nota:
+            "Escala vertical ampliada. Os valores representam a duração registrada, não a latência física."
+
+    });
+
+
+    // ==========================================
+    // GRÁFICO 4 - ACIONAMENTO DO BUZZER
+    // ==========================================
+
+    criarGrafico("graficoBuzzer", {
+
+        tipo: "barra",
+
+        titulo: "Duração registrada do acionamento do buzzer",
+
+        subtitulo:
+            "Comparação entre os registros e o tempo programado",
+
+        eixoY: "Tempo de acionamento (ms)",
+
+        valores: [
+            297,
+            315,
+            314,
+            343
+        ],
+
+        minimo: 0,
+        maximo: 400,
+
+        marcacoes: [
+            0, 50, 100, 150, 200,
+            250, 300, 350, 400
+        ],
+
+        casas: 0,
+
+        unidade: " ms",
+
+        referencia: 300,
+
+        legenda: "Duração registrada",
+
+        legendaReferencia: "Programado: 300 ms",
+
+        media: "Duração média registrada: 317,25 ms",
+
+        nota:
+            "Os valores representam os intervalos registrados no monitor serial, não a latência sonora."
+
+    });
+
+
+    // ==========================================
+    // DOWNLOAD INDIVIDUAL DOS GRÁFICOS
+    // ==========================================
+
+    function baixarGrafico(id, nomeArquivo) {
+
+        const canvas = document.getElementById(id);
+
+        const link = document.createElement("a");
+
+        link.download = nomeArquivo;
+
+        link.href = canvas.toDataURL("image/png");
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        document.body.removeChild(link);
+
+    }
+
+</script>
+
+</body>
+</html>

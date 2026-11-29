@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resultados Experimentais - Higienização das Mãos</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #ffffff;
+            color: #263238;
+            margin: 0;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 26px;
+            color: #17365d;
+            margin-bottom: 8px;
+        }
+
+        .subtitulo {
+            text-align: center;
+            color: #64748b;
+            font-size: 15px;
+            margin-bottom: 35px;
+        }
+
+        .secao {
+            margin-bottom: 45px;
+            break-inside: avoid;
+        }
+
+        h2 {
+            font-size: 18px;
+            color: #17365d;
+            border-left: 5px solid #244a73;
+            padding-left: 12px;
+            margin-bottom: 15px;
+        }
+
+        .descricao {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .tabela-container {
+            overflow-x: auto;
+            border: 1px solid #d4dce5;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        th {
+            background-color: #17365d;
+            color: #ffffff;
+            padding: 15px 10px;
+            font-weight: 600;
+            text-align: center;
+            border: 1px solid #325374;
+        }
+
+        td {
+            padding: 14px 10px;
+            border: 1px solid #d4dce5;
+            text-align: center;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f0f4f8;
+        }
+
+        tbody tr:nth-child(odd) {
+            background-color: #ffffff;
+        }
+
+        .media td {
+            background-color: #dbe7f3;
+            color: #17365d;
+            font-weight: bold;
+            border-top: 2px solid #244a73;
+        }
+
+        .sucesso {
+            color: #267342;
+            font-weight: bold;
+        }
+
+        .pendente {
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .fonte {
+            font-size: 12px;
+            text-align: center;
+            color: #555555;
+            margin-top: 10px;
+        }
+
+        .nota {
+            font-size: 12px;
+            color: #526170;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        .indicadores {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .indicador {
+            border: 1px solid #d4dce5;
+            border-top: 4px solid #17365d;
+            border-radius: 5px;
+            text-align: center;
+            padding: 22px 10px;
+            background-color: #f8fafc;
+        }
+
+        .indicador .valor {
+            font-size: 29px;
+            font-weight: bold;
+            color: #17365d;
+            margin-bottom: 8px;
+        }
+
+        .indicador .rotulo {
+            font-size: 13px;
+            color: #526170;
+        }
+
+        @media (max-width: 800px) {
+            body {
+                padding: 15px;
+            }
+
+            .indicadores {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            table {
+                min-width: 750px;
+            }
+        }
+
+        @media print {
+            body {
+                padding: 10px;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .secao {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Resultados Experimentais do Protótipo</h1>
+
+    <div class="subtitulo">
+        Sistema Inteligente de Auxílio à Higienização das Mãos
+        | ODS 3 – Saúde e Bem-Estar
+    </div>
+
+    <!-- INDICADORES GERAIS -->
+
+    <div class="indicadores">
+
+        <div class="indicador">
+            <div class="valor">4</div>
+            <div class="rotulo">Ciclos avaliados</div>
+        </div>
+
+        <div class="indicador">
+            <div class="valor">9,88 cm</div>
+            <div class="rotulo">Distância média detectada</div>
+        </div>
+
+        <div class="indicador">
+            <div class="valor">20,013 s</div>
+            <div class="rotulo">Duração média registrada</div>
+        </div>
+
+        <div class="indicador">
+            <div class="valor">100%</div>
+            <div class="rotulo">Recebimento MQTT na amostra</div>
+        </div>
+
+    </div>
+
+
+    <!-- TABELA 1 - SENSOR E MQTT -->
+
+    <div class="secao">
+
+        <h2>Tabela 1 – Resultados do sensor HC-SR04 e comunicação MQTT</h2>
+
+        <div class="descricao">
+            Comparação entre os horários registrados no monitor serial
+            da Arduino IDE e os horários de recebimento das mensagens
+            de início na plataforma HiveMQ.
+        </div>
+
+        <div class="tabela-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Medição</th>
+                        <th>Ciclo ESP32</th>
+                        <th>Distância detectada (cm)</th>
+                        <th>Detecção na Arduino IDE</th>
+                        <th>Recebimento no HiveMQ</th>
+                        <th>Diferença dos segundos exibidos (s)</th>
+                        <th>Resultado</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>1</td>
+                        <td>5</td>
+                        <td>6,65</td>
+                        <td>00:52:15.214</td>
+                        <td>00:52:15</td>
+                        <td>0</td>
+                        <td class="sucesso">Recebido</td>
+                    </tr>
+
+                    <tr>
+                        <td>2</td>
+                        <td>6</td>
+                        <td>10,72</td>
+                        <td>00:56:37.207</td>
+                        <td>00:56:37</td>
+                        <td>0</td>
+                        <td class="sucesso">Recebido</td>
+                    </tr>
+
+                    <tr>
+                        <td>3</td>
+                        <td>7</td>
+                        <td>10,02</td>
+                        <td>00:58:32.925</td>
+                        <td>00:58:33</td>
+                        <td>1</td>
+                        <td class="sucesso">Recebido</td>
+                    </tr>
+
+                    <tr>
+                        <td>4</td>
+                        <td>8</td>
+                        <td>12,13</td>
+                        <td>00:59:47.820</td>
+                        <td>00:59:48</td>
+                        <td>1</td>
+                        <td class="sucesso">Recebido</td>
+                    </tr>
+
+                    <tr class="media">
+                        <td colspan="2">Média</td>
+                        <td>9,88</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>0,50</td>
+                        <td>4 de 4</td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="fonte">
+            Fonte: Elaborado pelo autor (2026).
+        </div>
+
+        <div class="nota">
+            Nota: a interface HiveMQ apresenta os horários com
+            resolução de segundos. Os valores 0 e 1 representam
+            diferenças entre os segundos exibidos nas plataformas,
+            não tempos exatos de transmissão. A média de 0,50 s
+            corresponde à diferença dos registros exibidos e não
+            à latência real média da comunicação MQTT.
+        </div>
+
+    </div>
+
+
+    <!-- TABELA 2 - LED -->
+
+    <div class="secao">
+
+        <h2>Tabela 2 – Resultados do acionamento do LED</h2>
+
+        <div class="descricao">
+            Avaliação do funcionamento do atuador luminoso durante
+            os quatro ciclos experimentais de higienização das mãos.
+        </div>
+
+        <div class="tabela-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Medição</th>
+                        <th>Ciclo ESP32</th>
+                        <th>Registro de detecção</th>
+                        <th>Registro de LED ligado</th>
+                        <th>Registro de LED desligado</th>
+                        <th>Intervalo de acionamento (s)</th>
+                        <th>Resposta física ao comando</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>1</td>
+                        <td>5</td>
+                        <td>00:52:15.214</td>
+                        <td>00:52:15.214</td>
+                        <td>00:52:35.226</td>
+                        <td>20,012</td>
+                        <td class="pendente">Não mensurada</td>
+                    </tr>
+
+                    <tr>
+                        <td>2</td>
+                        <td>6</td>
+                        <td>00:56:37.207</td>
+                        <td>00:56:37.207</td>
+                        <td>00:56:57.226</td>
+                        <td>20,019</td>
+                        <td class="pendente">Não mensurada</td>
+                    </tr>
+
+                    <tr>
+                        <td>3</td>
+                        <td>7</td>
+                        <td>00:58:32.925</td>
+                        <td>00:58:32.925</td>
+                        <td>00:58:52.945</td>
+                        <td>20,020</td>
+                        <td class="pendente">Não mensurada</td>
+                    </tr>
+
+                    <tr>
+                        <td>4</td>
+                        <td>8</td>
+                        <td>00:59:47.820</td>
+                        <td>00:59:47.820</td>
+                        <td>01:00:07.820</td>
+                        <td>20,000</td>
+                        <td class="pendente">Não mensurada</td>
+                    </tr>
+
+                    <tr class="media">
+                        <td colspan="5">Média do intervalo de acionamento</td>
+                        <td>20,013</td>
+                        <td>—</td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="fonte">
+            Fonte: Elaborado pelo autor (2026).
+        </div>
+
+        <div class="nota">
+            Nota: os intervalos foram calculados a partir dos
+            registros de acionamento e desligamento no monitor
+            serial. O tempo programado de acionamento do LED
+            foi de 20 segundos. Os valores representam a duração
+            registrada pelo software, não a latência física
+            entre o comando e a emissão luminosa.
+        </div>
+
+    </div>
+
+
+    <!-- TABELA 3 - BUZZER -->
+
+    <div class="secao">
+
+        <h2>Tabela 3 – Resultados do acionamento do buzzer</h2>
+
+        <div class="descricao">
+            Avaliação do intervalo de acionamento do atuador sonoro
+            responsável por sinalizar a conclusão do ciclo de
+            higienização das mãos.
+        </div>
+
+        <div class="tabela-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Medição</th>
+                        <th>Ciclo ESP32</th>
+                        <th>Registro de término</th>
+                        <th>Registro de buzzer ligado</th>
+                        <th>Registro de buzzer desligado</th>
+                        <th>Intervalo de acionamento (ms)</th>
+                        <th>Resposta física ao comando</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>1</td>
+                        <td>5</td>
+                        <td>00:52:35.226</td>
+                        <td>00:52:35.226</td>
+                        <td>00:52:35.523</td>
+                        <td>297</td>
+                        <td class="pendente">Não mensurada</td>
+                    </tr>
+
+                    <tr>
+                        <td>2</td>
+                        <td>6</td>
+                        <td>00:56:57.226</td>
+                        <td>00:56:57.226</td>
+                        <td>00:56:57.541</td>
+                        <td>315</td>
+                        <td class="pendente">Não mensurada</td>
+                    </tr>
+
+                    <tr>
+                        <td>3</td>
+                        <td>7</td>
+                        <td>00:58:52.945</td>
+                        <td>00:58:52.945</td>
+                        <td>00:58:53.259</td>
+                        <td>314</td>
+                        <td class="pendente">Não mensurada</td>
+                    </tr>
+
+                    <tr>
+                        <td>4</td>
+                        <td>8</td>
+                        <td>01:00:07.820</td>
+                        <td>01:00:07.820</td>
+                        <td>01:00:08.163</td>
+                        <td>343</td>
+                        <td class="pendente">Não mensurada</td>
+                    </tr>
+
+                    <tr class="media">
+                        <td colspan="5">Média do intervalo de acionamento</td>
+                        <td>317,25</td>
+                        <td>—</td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="fonte">
+            Fonte: Elaborado pelo autor (2026).
+        </div>
+
+        <div class="nota">
+            Nota: o tempo de acionamento do buzzer foi programado
+            para 300 milissegundos. Os intervalos apresentados foram
+            obtidos pelos horários exibidos no monitor serial,
+            sujeitos a atrasos de transmissão e exibição.
+            Esses valores não correspondem ao tempo de resposta
+            física entre o comando e a emissão sonora.
+        </div>
+
+    </div>
+
+
+    <!-- TABELA 4 - RESUMO GERAL -->
+
+    <div class="secao">
+
+        <h2>Tabela 4 – Resumo dos resultados experimentais</h2>
+
+        <div class="descricao">
+            Consolidação dos valores médios obtidos durante
+            os quatro ciclos oficiais de avaliação do protótipo.
+        </div>
+
+        <div class="tabela-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Parâmetro avaliado</th>
+                        <th>Medição 1</th>
+                        <th>Medição 2</th>
+                        <th>Medição 3</th>
+                        <th>Medição 4</th>
+                        <th>Média</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Distância detectada (cm)</td>
+                        <td>6,65</td>
+                        <td>10,72</td>
+                        <td>10,02</td>
+                        <td>12,13</td>
+                        <td><strong>9,88</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td>Diferença dos segundos exibidos – MQTT (s)</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td><strong>0,50</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td>Detecção até registro da publicação MQTT na IDE (ms)</td>
+                        <td>0</td>
+                        <td>44</td>
+                        <td>0</td>
+                        <td>35</td>
+                        <td><strong>19,75</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td>Duração interna do ciclo – ESP32 (s)</td>
+                        <td>20,000</td>
+                        <td>20,000</td>
+                        <td>20,000</td>
+                        <td>20,000</td>
+                        <td><strong>20,000</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td>Intervalo registrado do LED (s)</td>
+                        <td>20,012</td>
+                        <td>20,019</td>
+                        <td>20,020</td>
+                        <td>20,000</td>
+                        <td><strong>20,013</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td>Intervalo registrado do buzzer (ms)</td>
+                        <td>297</td>
+                        <td>315</td>
+                        <td>314</td>
+                        <td>343</td>
+                        <td><strong>317,25</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td>Recebimento das mensagens MQTT</td>
+                        <td class="sucesso">Sucesso</td>
+                        <td class="sucesso">Sucesso</td>
+                        <td class="sucesso">Sucesso</td>
+                        <td class="sucesso">Sucesso</td>
+                        <td class="sucesso">100%</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="fonte">
+            Fonte: Elaborado pelo autor (2026).
+        </div>
+
+        <div class="nota">
+            Nota: os resultados foram obtidos a partir de quatro
+            ciclos consecutivos, realizados em 29 de novembro de 2026,
+            utilizando o protótipo físico, a Arduino IDE e a
+            plataforma HiveMQ. Os resultados demonstram o
+            funcionamento do sistema nas condições avaliadas.
+            Valores iguais a zero indicam coincidência dos horários
+            registrados, não ausência de atraso. As latências físicas
+            dos atuadores e a latência exata de recebimento MQTT
+            exigem medições complementares.
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
