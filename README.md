@@ -8,6 +8,23 @@ O trabalho está alinhado ao Objetivo de Desenvolvimento Sustentável 3 (ODS 3) 
 
 O objetivo do protótipo é auxiliar na higienização das mãos por meio de um sistema automatizado de contagem de tempo, utilizando sensores, atuadores e comunicação pela internet.
 
+## Organização do repositório
+
+O repositório está organizado nos seguintes diretórios:
+
+| Diretório | Conteúdo |
+|---|---|
+| [Código-fonte](higienizacao/) | Programação completa da ESP32 |
+| [Diagramas](diagramas/) | Diagrama eletrônico, arquitetura MQTT e fluxograma |
+| [Fotografias](imagens/) | Registros do protótipo físico |
+| [Resultados experimentais](resultados/) | Tabelas, gráficos e evidências dos testes |
+
+## Protótipo desenvolvido
+
+![Protótipo físico](imagens/prototipo_montado.jpg)
+
+Fonte: Acervo do autor (2026).
+
 ## Informações acadêmicas
 
 - Instituição: Universidade Presbiteriana Mackenzie
